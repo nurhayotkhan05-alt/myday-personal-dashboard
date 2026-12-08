@@ -1,0 +1,276 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MyDay — личный календарь, привычки и новости">
+  <title>MyDay — Личный кабинет</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Главная MyDay">
+        <span class="brand-mark">✦</span><span>myday</span>
+      </a>
+
+      <div class="side-label" data-i18n="workspace">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <nav class="nav-links">
+        <a class="nav-link active" href="#overview"><span>▦</span><span data-i18n="overview">Обзор</span></a>
+        <a class="nav-link" href="#calendar"><span>▣</span><span data-i18n="calendar">Календарь</span></a>
+        <a class="nav-link" href="#habits"><span>◷</span><span data-i18n="habits">Привычки</span></a>
+        <a class="nav-link" href="#news"><span>▤</span><span data-i18n="news">Новости</span></a>
+      </nav>
+
+      <div class="side-label side-label-lower" data-i18n="personal">ЛИЧНОЕ</div>
+      <nav class="nav-links">
+        <a class="nav-link" href="#daily"><span>✧</span><span data-i18n="daily">Вдохновение дня</span></a>
+        <a class="nav-link" href="#profile"><span>◉</span><span data-i18n="profile">Профиль</span></a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="mini-profile">
+          <div class="avatar" id="avatarInitial">N</div>
+          <div><strong id="sideName">Nurhayot</strong><small data-i18n="personal_space">Личное пространство</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuToggle" aria-label="Открыть меню">☰</button>
+        <div class="breadcrumb">
+          <span data-i18n="home">Главная</span>
+          <span class="crumb-dot">/</span>
+          <strong data-i18n="my_dashboard">Моя панель</strong>
+        </div>
+        <div class="top-actions">
+          <label class="language-picker" for="languageSelect">
+            <span>◎</span>
+            <select id="languageSelect" aria-label="Язык"><option value="ru" selected>RU</option></select>
+          </label>
+          <button class="icon-button" id="todayButton" title="Сегодня">⌂</button>
+          <button class="avatar avatar-small" id="profileShortcut" title="Профиль">N</button>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow" data-i18n="personal_dashboard">ЛИЧНАЯ ПАНЕЛЬ УПРАВЛЕНИЯ</p>
+          <h1>
+            <span data-i18n="good_day">Здравствуйте</span>,
+            <span id="welcomeName">Nurhayot</span>
+            <span class="wave">✦</span>
+          </h1>
+          <p class="muted" data-i18n="welcome_subtitle">
+            Планируйте свой день, отслеживайте привычки и будьте в курсе событий.
+          </p>
+        </div>
+        <div class="date-chip">
+          <span class="date-icon">▦</span>
+          <div><small data-i18n="today">СЕГОДНЯ</small><strong id="todayDate">—</strong></div>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span data-i18n="habits_today">Привычки на сегодня</span>
+            <span class="stat-icon purple">◷</span>
+          </div>
+          <strong class="stat-number" id="habitStat">0/0</strong>
+          <div class="progress-track"><span id="habitProgress"></span></div>
+          <small class="muted" data-i18n="completed_habits">Выполненные привычки</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span data-i18n="streak">Дней подряд</span>
+            <span class="stat-icon orange">♨</span>
+          </div>
+          <strong class="stat-number" id="streakStat">0</strong>
+          <small class="muted" data-i18n="keep_going">Продолжайте — у вас всё получится!</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span data-i18n="interests">Интересы</span>
+            <span class="stat-icon blue">✧</span>
+          </div>
+          <strong class="stat-number" id="interestStat">0</strong>
+          <small class="muted" data-i18n="topics_selected">Выбранные темы</small>
+        </article>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="panel calendar-panel" id="calendar">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="organize_time">УПРАВЛЯЙТЕ СВОИМ ВРЕМЕНЕМ</p>
+              <h2 data-i18n="calendar">Календарь</h2>
+            </div>
+            <div class="calendar-controls">
+              <button class="icon-button" id="prevMonth" aria-label="Предыдущий месяц">‹</button>
+              <strong id="monthLabel">—</strong>
+              <button class="icon-button" id="nextMonth" aria-label="Следующий месяц">›</button>
+            </div>
+          </div>
+          <div class="calendar-weekdays" id="weekdays"></div>
+          <div class="calendar-days" id="calendarDays"></div>
+          <div class="selected-day-note">
+            <span class="selected-dot"></span>
+            <span data-i18n="selected_day">Выбранная дата:</span>
+            <strong id="selectedDateLabel">—</strong>
+          </div>
+        </section>
+
+        <section class="panel habits-panel" id="habits">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="small_steps">МАЛЕНЬКИЕ ШАГИ</p>
+              <h2 data-i18n="my_habits">Мои привычки</h2>
+            </div>
+            <button class="text-button" id="addHabitOpen">
+              ＋ <span data-i18n="add">Добавить</span>
+            </button>
+          </div>
+
+          <form class="add-habit-form hidden" id="addHabitForm">
+            <input id="habitInput" type="text" maxlength="48" placeholder="Название новой привычки..." required>
+            <button class="primary-button" type="submit" data-i18n="save">Сохранить</button>
+          </form>
+
+          <div class="habit-list" id="habitList"></div>
+          <div class="empty-state hidden" id="habitEmpty">
+            <span>◷</span>
+            <p data-i18n="no_habits">Пока нет привычек. Добавьте свою первую привычку.</p>
+          </div>
+        </section>
+
+        <section class="panel news-panel" id="news">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="curated_for_you">ПОДБРАНО ДЛЯ ВАС</p>
+              <h2 data-i18n="latest_news">Последние новости</h2>
+            </div>
+            <span class="live-indicator"><i></i><span data-i18n="demo_content">Демо</span></span>
+          </div>
+
+          <div class="interest-editor">
+            <label for="interestsInput" data-i18n="your_topics">Ваши интересы</label>
+            <input id="interestsInput" type="text" placeholder="Python, технологии, спорт">
+            <button class="outline-button" id="saveInterests" data-i18n="update">Обновить</button>
+          </div>
+
+          <p class="muted tiny" data-i18n="interest_hint">
+            Разделяйте темы запятыми. Пока отображаются демонстрационные новости.
+          </p>
+          <div class="news-list" id="newsList"></div>
+        </section>
+
+        <section class="panel daily-panel" id="daily">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="a_little_magic">НЕМНОГО ВДОХНОВЕНИЯ ДЛЯ ВАШЕГО ДНЯ</p>
+              <h2 data-i18n="daily_inspiration">Вдохновение дня</h2>
+            </div>
+            <span class="sparkle">✦</span>
+          </div>
+
+          <div class="daily-feature">
+            <div class="daily-feature-icon">☀</div>
+            <div>
+              <small data-i18n="daily_message">СОВЕТ ДНЯ</small>
+              <p id="dailyMessage">Каждый большой результат начинается с маленького шага.</p>
+            </div>
+          </div>
+
+          <div class="fun-grid">
+            <div class="fun-card">
+              <div class="fun-card-top">
+                <span class="fun-icon">☾</span>
+                <span class="fun-label" data-i18n="horoscope">Гороскоп</span>
+              </div>
+              <p id="horoscopeText" data-i18n="horoscope_placeholder">Развлекательный совет на выбранный день.</p>
+              <button class="subtle-button" id="horoscopeButton" data-i18n="open">Открыть</button>
+            </div>
+
+            <div class="fun-card">
+              <div class="fun-card-top">
+                <span class="fun-icon tarot-icon">✧</span>
+                <span class="fun-label" data-i18n="tarot">Карта Таро</span>
+              </div>
+              <p id="tarotText" data-i18n="tarot_placeholder">Нажмите кнопку, чтобы выбрать карту.</p>
+              <button class="subtle-button" id="tarotButton" data-i18n="draw_card">Вытянуть карту</button>
+            </div>
+
+            <div class="fun-card dice-card">
+              <div class="fun-card-top">
+                <span class="fun-icon">⚄</span>
+                <span class="fun-label" data-i18n="dice">Кубик</span>
+              </div>
+              <p class="dice-result" id="diceResult">—</p>
+              <button class="subtle-button" id="diceButton" data-i18n="roll_dice">Бросить кубик</button>
+            </div>
+          </div>
+
+          <p class="disclaimer" data-i18n="entertainment_note">
+            Гороскоп и Таро представлены только в развлекательных целях. Не полагайтесь на них при принятии важных решений.
+          </p>
+        </section>
+
+        <section class="panel profile-panel" id="profile">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" data-i18n="make_it_yours">НАСТРОЙТЕ ПОД СЕБЯ</p>
+              <h2 data-i18n="your_profile">Ваш профиль</h2>
+            </div>
+            <span class="profile-symbol">◉</span>
+          </div>
+
+          <form id="profileForm" class="profile-form">
+            <label>
+              <span data-i18n="your_name">Ваше имя</span>
+              <input id="nameInput" type="text" maxlength="40" placeholder="Ваше имя">
+            </label>
+
+            <label>
+              <span data-i18n="birth_date">Дата рождения</span>
+              <input id="birthInput" type="date" max="">
+            </label>
+
+            <div class="profile-facts">
+              <div><small data-i18n="your_age">Ваш возраст</small><strong id="ageValue">—</strong></div>
+              <div><small data-i18n="zodiac">Знак зодиака</small><strong id="zodiacValue">—</strong></div>
+            </div>
+
+            <button class="primary-button full-width" type="submit" data-i18n="save_profile">Сохранить профиль</button>
+          </form>
+
+          <div class="adaptation-box">
+            <div>
+              <strong data-i18n="recommendation_adaptation">Адаптация рекомендаций</strong>
+              <small data-i18n="adaptation_subtitle">На основе ваших отзывов</small>
+            </div>
+            <button class="outline-button" id="resetAdaptation" data-i18n="reset">Сбросить</button>
+          </div>
+
+          <p class="tiny muted" id="adaptationStatus" data-i18n="no_feedback">
+            Пока нет отзывов.
+          </p>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <span>© 2026 MyDay</span>
+        <span data-i18n="made_for_you">Ваш день — ваш порядок.</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
